@@ -1,0 +1,103 @@
+services:
+  backend:
+    build: .
+    volumes:
+      - ./src/backend:/var/www/html
+      # Enlazando variables de entorno .ENV
+      - ./.env:/var/www/html/.env
+      # - ./:/var/www/html
+    ports:
+      - "8088:80"
+      - "20-21:20-21"
+      - "65500-65515:65500-65515"
+      - "2222:22"
+    networks:
+      - php-sqlsrv-net91
+    depends_on:
+      database1:
+        condition: service_healthy
+      # database2:
+      #   condition: service_healthy
+    environment:
+      - DB_HOST1=${DB_HOST1}
+      # - DB_HOST2=${DB_HOST2}
+      - DB_NAME1=${DB_NAME1}
+      # - DB_NAME2=${DB_NAME2}
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+    env_file:
+      - .env
+
+  database1:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+
+    environment:
+      ACCEPT_EULA: "Y"
+      SA_PASSWORD: "${DB_PASSWORD}"
+    ports:
+      - "11433:1433"
+    networks:
+      - php-sqlsrv-net91
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "/opt/mssql-tools18/bin/sqlcmd",
+          "-S",
+          "127.0.0.1",
+          "-U",
+          "${DB_USER}",
+          "-P",
+          "${DB_PASSWORD}",
+          "-Q",
+          "SELECT 1",
+          "-N",
+          "-C",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    volumes:
+      - mssqldata91:/var/opt/mssql
+
+  # database2:
+  #   image: mcr.microsoft.com/mssql/server:2022-latest
+
+  #   environment:
+  #     ACCEPT_EULA: "Y"
+  #     SA_PASSWORD: "${DB_PASSWORD}"
+  #   ports:
+  #     - "11453:1433"
+  #   networks:
+  #     - php-sqlsrv-net91
+  #   healthcheck:
+  #     test:
+  #       [
+  #         "CMD",
+  #         "/opt/mssql-tools18/bin/sqlcmd",
+  #         "-S",
+  #         "127.0.0.1",
+  #         "-U",
+  #         "${DB_USER}",
+  #         "-P",
+  #         "${DB_PASSWORD}",
+  #         "-Q",
+  #         "SELECT 1",
+  #         "-N",
+  #         "-C",
+  #       ]
+  #     interval: 10s
+  #     timeout: 5s
+  #     retries: 10
+  #     start_period: 10s
+  #   volumes:
+  #     - mssqldata92:/var/opt/mssql
+
+networks:
+  php-sqlsrv-net91:
+    driver: bridge
+
+volumes:
+  mssqldata91:
+  # mssqldata92:

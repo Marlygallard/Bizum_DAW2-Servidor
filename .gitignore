@@ -1,0 +1,56 @@
+# Dependencies
+/vendor/
+/node_modules/
+composer.lock
+package-lock.json
+yarn.lock
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+/tmp/
+/temp/
+*.tmp
+
+# Cache
+.cache/
+*.cache
+
+# Docker
+.dockerignore
+
+# OS files
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+ehthumbs.db
+
+# Build/Distribution
+/dist/
+/build/
+/out/
+
+# PHP specific
+.php-cs-fixer.cache
+.phpunit.result.cache
+
+
+# index AI
+WARP.md
