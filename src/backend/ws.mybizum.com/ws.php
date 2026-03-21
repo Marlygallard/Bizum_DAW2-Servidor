@@ -1,22 +1,24 @@
 <?php
-ini_set('display_errors', 1);
+require_once __DIR__ . '/config.php';
+
+/* ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
-error_reporting(E_ALL);
+error_reporting(E_ALL); */
 
 ob_clean();
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Methods: POST, GET, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type");
 
-require_once 'utils/dbo/daoConnection.php';
-require_once 'utils/dbo/daoCommand.php';
-require_once 'utils/mailtools/mail_sender.php';
-require_once 'security/clsUserManager.php';
-require_once 'utils/dbo/daoManager.php';
+require_once 'com/utils/dbo/daoConnection.php';
+require_once 'com/utils/dbo/daoCommand.php';
+require_once 'com/utils/mailtools/mail_sender.php';
+require_once 'com/security/clsUserManager.php';
+require_once 'com/utils/dbo/daoManager.php';
 // require_once 'blockchain/clsBlock.php';
 // require_once 'blockchain/clsBlockchain.php';
-require_once 'blockchain/clsTransaction.php';
-require_once 'bizum/clsBizum.php';
+require_once 'com/blockchain/clsTransaction.php';
+require_once 'com/bizum/clsBizum.php';
 
 // Crear una instancia de DBCommand
 function newDBCommand($server, $db, $user, $password)
@@ -24,7 +26,6 @@ function newDBCommand($server, $db, $user, $password)
     $connection = new DBConnection($server, $db, $user, $password);
     $pdoObject = $connection->getPDOObject();
     return new DBCommand($pdoObject);
-
 }
 function connUser()
 {
@@ -145,6 +146,9 @@ if (empty($action)) {
     }
 }
 
+//Enviar buffer
+ob_end_flush();
+
 // Register (POR EL MOMENTO BIEN):
 // http://localhost:40080/APP%20Login/Front-end/index.php?action=register&username=polrabascall&name=Pol&lastname=Rabascall&password=Test12345!!&email=polrabascall@gmail.com
 // http://localhost:40022/gen-web/PHP/index.php?action=register&username=PauAllendee&name=Pau&lastname=Allende&password=C0ntraseña2004!!&email=pauallendeherraiz@gmail.com
@@ -179,5 +183,3 @@ if (empty($action)) {
 
 
 //http://localhost:40080/APP%20Login/Front-end/index.php?action=listusers&ssid=a0b39afe-6971-4d0c-85ca-d63bb5d07de2
-
-?>

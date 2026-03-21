@@ -1,5 +1,8 @@
 services:
   backend:
+    # Importante: forzamos linux/amd64 porque los drivers oficiales de SQL Server (msodbcsql18, mssql-tools18)
+    # solo están publicados para amd64. Esto es necesario sobre todo en máquinas Apple Silicon (arm64).
+    platform: linux/amd64
     build: .
     volumes:
       - ./src/backend:/var/www/html
@@ -7,7 +10,7 @@ services:
       - ./.env:/var/www/html/.env
       # - ./:/var/www/html
     ports:
-      - "8088:80"
+      - "40080:80"
       - "20-21:20-21"
       - "65500-65515:65500-65515"
       - "2222:22"
