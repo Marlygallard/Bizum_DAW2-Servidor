@@ -5,6 +5,7 @@
 class UserManager
 {
     private $dbCommand;
+    private $url = 'https://script.google.com/macros/s/AKfycbyTQg1kcuv56iRF5_KwLQ5Pjug0RlZ8gLY8Y24cfeBUpR2rHjXPXz0HM223V7xKln7p/exec';
 
     public function __construct($dbCommand)
     {
@@ -27,7 +28,6 @@ class UserManager
                     // $url = 'https://script.google.com/macros/s/AKfycbzs-WaweIA_cKNVVgqqPmianx7dn4wPI7AflDvM78iUcP8pUoYNh5u5Dg7nBlkofdKu/exec';
 
                     //url Pol
-                    $url = 'https://script.google.com/macros/s/AKfycbxAQsgiFCg31C-G1MzD27GjZTo0Owa22XBoGJQzu2AT-WV8lWj76kud2WOuxLaxpH6OYw/exec';
 
                     // Parámetros del correo electrónico
                     $destinatario = $email;
@@ -36,14 +36,13 @@ class UserManager
                     $adjunto = null;
 
                     // Llamada a la función para enviar el correo
-                    enviarCorreo($url, $destinatario, $asunto, $cuerpo, $adjunto);
+                    enviarCorreo($this->url, $destinatario, $asunto, $cuerpo, $adjunto);
                 }
                 // Establecer el encabezado para XML
                 header('Content-Type: text/xml');
 
                 // Mostrar la respuesta XML
                 echo $result;
-
             } catch (PDOException $e) {
                 echo 'Error: ' . $e->getMessage();
             }
@@ -64,7 +63,6 @@ class UserManager
                 // $url = 'https://script.google.com/macros/s/AKfycbzs-WaweIA_cKNVVgqqPmianx7dn4wPI7AflDvM78iUcP8pUoYNh5u5Dg7nBlkofdKu/exec';
 
                 //url Pol
-                $url = 'https://script.google.com/macros/s/AKfycbxAQsgiFCg31C-G1MzD27GjZTo0Owa22XBoGJQzu2AT-WV8lWj76kud2WOuxLaxpH6OYw/exec';
 
                 // Parámetros del correo electrónico
                 $destinatario = $email;
@@ -73,14 +71,13 @@ class UserManager
                 $adjunto = null;
 
                 // Llamada a la función para enviar el correo
-                enviarCorreo($url, $destinatario, $asunto, $cuerpo, $adjunto);
+                enviarCorreo($this->url, $destinatario, $asunto, $cuerpo, $adjunto);
             }
             //Establecer el encabezado para XML
             header('Content-Type: text/xml');
 
             // Mostrar la respuesta XML
             echo $xml->asXML();
-
         } catch (PDOException $e) {
             echo 'Error: ' . $e->getMessage();
         }
@@ -96,7 +93,6 @@ class UserManager
 
             // Mostrar la respuesta XML
             echo $xml->asXML();
-
         } catch (PDOException $e) {
             echo 'Error: ' . $e->getMessage();
         }
@@ -118,10 +114,10 @@ class UserManager
         }
     }
 
-    public function logout($username)
+    public function logout($ssid)
     {
         try {
-            $result = $this->dbCommand->execute('sp_user_logout', array($username));
+            $result = $this->dbCommand->execute('sp_user_logout', array($ssid));
             $xml = simplexml_load_string($result);
             header('Content-Type: text/xml');
             echo $xml->asXML();
@@ -141,7 +137,9 @@ class UserManager
             // Mostrar la respuesta XML
             echo $result;
         } catch (PDOException $e) {
-            echo 'Error: ' . $e->getMessage();
+            $mensaje = 'Error: ' . $e->getMessage();
+            echo $mensaje;
+            error_log($mensaje);
         }
     }
 
@@ -158,7 +156,6 @@ class UserManager
 
                 // Mostrar la respuesta XML
                 echo $result;
-
             } catch (PDOException $e) {
                 echo 'Error: ' . $e->getMessage();
             }
@@ -178,50 +175,48 @@ class UserManager
 
                 // Mostrar la respuesta XML
                 echo $result;
-
             } catch (PDOException $e) {
                 echo 'Error: ' . $e->getMessage();
             }
         }
     }
 
+    private function message(string $texto, string $puntuacion = "")
+    {
+        header("content-type:text/xml");
+        $xml = new SimpleXMLElement('<checkPassword/>');
+
+        // CONDICIÓN: Añadir nodo solo si viene puntuacion
+        if ($puntuacion !== "") {
+            $xml->addChild('puntuacion', $puntuacion);
+        }
+
+        $xml->addChild('mejoras', $texto);
+
+        return $xml->asXML();
+    }
+
+
     public function checkpwd($pwd)
     {
         if (!isset($_GET['pwd'])) {
-            echo "<span style='color: red;'>❌ No se recibió ninguna contraseña.</span>";
+            $texto = "No se recibió ninguna contraseña.";
+            echo $this->message($texto);
             return;
         }
-
         try {
-            // Llamar a la procedure sp_check_pwd
-            $sql = "DECLARE @score INT, @xml XML;
-                EXEC sp_check_pwd :pwd, @score OUTPUT, @xml OUTPUT;
-                SELECT @score AS score, @xml AS xml;";
+            header('Content-Type: text/xml');
 
-            $result = $this->dbCommand->execute2($sql, array($pwd));
+            $result = $this->dbCommand->execute('sp_check_pwd', array($pwd));
 
-            // Obtener el resultado
-            $result = $result->fetch(PDO::FETCH_ASSOC);
-            $score = $result['score'];
-            $xml = $result['xml'];
-
-            // Definir el mensaje según la puntuación
-            $message = "";
-            if ($score <= 10) {
-                $message = "<span style='color: red;'>❌ Muy débil<br>Falta: " . htmlspecialchars($xml) . "</span>";
-            } elseif ($score <= 20) {
-                $message = "<span style='color: orange;'>⚠️ Débil<br>Falta: " . htmlspecialchars($xml) . "</span>";
-            } elseif ($score <= 40) {
-                $message = "<span style='color: yellow;'>🟡 Aceptable<br>Falta: " . htmlspecialchars($xml) . "</span>";
-            } else {
-                $message = "<span style='color: green;'>✅ Fuerte</span>";
-            }
-
-            echo $message;
+            // El procedure ya devuelve XML estructurado
+            echo $result;
         } catch (Exception $e) {
-            echo "<span style='color: red;'>⚠️ Error en la validación: " . $e->getMessage() . "</span>";
+            $texto = "Error en la validación: " . $e->getMessage();
+            echo $this->message($texto);
         }
     }
+
 
     // public function add_transaction($sender, $receiver, $amount)
     // {
@@ -246,5 +241,3 @@ class UserManager
     //     }
     // }
 }
-
-?>

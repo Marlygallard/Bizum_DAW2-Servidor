@@ -1,5 +1,6 @@
 <?php
-class DBConnection {
+class DBConnection
+{
 
     private $password;
     private $user;
@@ -8,29 +9,31 @@ class DBConnection {
     // private $port;
     private $db;
 
-    public function __construct($host, $databaseName, $user, $password) {
-        $this->host=$host;
-        $this->databaseName=$databaseName;
-        $this->user=$user;
-        $this->password=$password;
-        $this -> connectON();
+    public function __construct($host, $databaseName, $user, $password)
+    {
+        $this->host = $host;
+        $this->databaseName = $databaseName;
+        $this->user = $user;
+        $this->password = $password;
+        $this->connectON();
     }
 
-    private function connectON() {
+    private function connectON()
+    {
         try {
-            $this -> db = new PDO("sqlsrv:Server=$this->host;Database=$this->databaseName","$this->user","$this->password");
-            $this -> db -> setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-           // $this -> consulta(); 
+            $this->db = new PDO("sqlsrv:Server=$this->host;Database=$this->databaseName; Encrypt=yes;TrustServerCertificate=yes", "$this->user", "$this->password");
+            $this->db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+            // $this -> consulta(); 
+            // echo 'conectado';
         } catch (Exception $error) {
-            echo "No se ha podido conectar a la bd: ". $error -> getMessage();
+            $mensaje = "No se ha podido conectar a la bd: " . $error->getMessage();
+            echo $mensaje;
+            error_log($mensaje);
         }
     }
 
-    public function getPDOObject(){
-        return $this -> db;
+    public function getPDOObject()
+    {
+        return $this->db;
     }
 }
-
-
-
-?>

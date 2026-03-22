@@ -1,4 +1,7 @@
 <?php
+
+use LDAP\Result;
+
 class Bizum
 {
     private $dbCommand;
@@ -8,84 +11,100 @@ class Bizum
         $this->dbCommand = $dbCommand;
     }
 
+    private function message(string $usuario, string $texto)
+    {
+        header("content-type:text/xml");
+        $xml = new SimpleXMLElement('<checkUsuario/>');
+
+        if ($usuario !== '') {
+
+            $xml->addChild('destinatario', $usuario);
+        }
+
+        $xml->addChild('resultado', $texto);
+
+        return $xml->asXML();
+    }
+
+
     public function checkuser($ssid, $username)
     {
+        if ($username === '') {
+            $texto = 'El campo usuario no puede ir vacio';
+            echo $this->message($username, $texto);
+            return;
+        }
         try {
-            // Llamar a la procedure sp_check_pwd
+            header('Content-Type: text/xml');
+
             $result = $this->dbCommand->execute('sp_uc_check_username', array($ssid, $username));
 
-            // var_dump($result);
-            // Obtener el resultado
-            // $result = $result->fetch(PDO::FETCH_ASSOC);
-
-            if ($result[0] == "1") {
-                echo "<span style='color: green;'>✅ Usuario existente</span>";
-            } elseif ($result[0] == "2") {
-                echo "<span style='color: orange;'>⚠️ No te puedes enviar un bizum a ti mismo</span>";
-            } else {
-                echo "<span style='color: red;'>❌ Usuario no disponible</span>";
-            }
+            //Devolvemos el XML en el procedure 
+            echo $result;
         } catch (Exception $e) {
-            echo "<span style='color: red;'>⚠️ Error en la validación: " . $e->getMessage() . "</span>";
+            // echo "<span style='color: red;'>⚠️ Error en la validación: " . $e->getMessage() . "</span>";
+            $texto = "Error en la validación: " . $e->getMessage();
+            echo $this->message($username, $texto);
         }
     }
 
     public function checkbalance($ssid)
     {
         try {
-            $result = $this->dbCommand->execute("sp_uc_check_balance", array($ssid));
-
             // Establecer el encabezado para XML
             header('Content-Type: text/xml');
-
+            $result = $this->dbCommand->execute("sp_uc_check_balance", array($ssid));
             // Mostrar la respuesta XML
             echo $result;
         } catch (Exception $e) {
-            echo "<span style='color: red;'>⚠️ Error en la validación: " . $e->getMessage() . "</span>";
+            // echo "<span style='color: red;'>⚠️ Error en la validación: " . $e->getMessage() . "</span>";
+            $texto = "Error en la validación: " . $e->getMessage();
+            echo $this->message('', $texto);
         }
     }
 
     public function checkLastTransaction($ssid)
     {
         try {
-            $result = $this->dbCommand->execute('sp_uc_get_last_user_transaction', array($ssid));
-
             // Establecer el encabezado para XML
             header('Content-Type: text/xml');
-
+            $result = $this->dbCommand->execute('sp_uc_get_last_user_transaction', array($ssid));
             // Mostrar la respuesta XML
             echo $result;
         } catch (Exception $e) {
-            echo "<span style='color: red;'>⚠️ Error en la validación: " . $e->getMessage() . "</span>";
+            // echo "<span style='color: red;'>⚠️ Error en la validación: " . $e->getMessage() . "</span>";
+            $texto = "Error en la validación: " . $e->getMessage();
+            echo $this->message('', $texto);
         }
     }
 
-    public function getTransactions($ssid) {
+    public function getTransactions($ssid)
+    {
         try {
-            $result = $this->dbCommand->execute('sp_uc_get_user_transactions', array($ssid));
-
             // Establecer el encabezado para XML
             header('Content-Type: text/xml');
-
+            $result = $this->dbCommand->execute('sp_uc_get_user_transactions', array($ssid));
             // Mostrar la respuesta XML
             echo $result;
         } catch (Exception $e) {
-            echo "<span style='color: red;'>⚠️ Error al obtener transacciones: " . $e->getMessage() . "</span>";
+            // echo "<span style='color: red;'>⚠️ Error al obtener transacciones: " . $e->getMessage() . "</span>";
+            $texto = "Error al obtener transacciones " . $e->getMessage();
+            echo $this->message('', $texto);
         }
     }
 
     public function sendBizum($ssid, $reciever, $amount)
     {
         try {
-            $result = $this->dbCommand->execute('sp_uc_send_bizum', array($ssid, $reciever, $amount));
-
             // Establecer el encabezado para XML
             header('Content-Type: text/xml');
-
+            $result = $this->dbCommand->execute('sp_uc_send_bizum', array($ssid, $reciever, $amount));
             // Mostrar la respuesta XML
             echo $result;
         } catch (Exception $e) {
-            echo "<span style='color: red;'>⚠️ Error en el envio: " . $e->getMessage() . "</span>";
+            // echo "<span style='color: red;'>⚠️ Error en el envio: " . $e->getMessage() . "</span>";
+            $texto = "Error en el envio: " . $e->getMessage();
+            echo $this->message('', $texto);
         }
     }
 
@@ -140,7 +159,6 @@ class Bizum
 
         header('Content-Type: text/xml');
         echo $result;
-
     }
 
     public function url()
@@ -164,4 +182,3 @@ class Bizum
         return $method;
     }
 }
-?>

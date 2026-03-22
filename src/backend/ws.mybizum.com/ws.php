@@ -29,19 +29,21 @@ function newDBCommand($server, $db, $user, $password)
 }
 function connUser()
 {
-    $dbCommand = newDBCommand('172.17.0.2,1433', 'PP_DDBB', 'sa', 'Password2!');
+    // $dbCommand = newDBCommand('172.17.0.2,1433', 'PP_DDBB', 'sa', 'Password2!');
+    $dbCommand = newDBCommand(DB_HOST1 . ',1433', DB_NAME1, DB_USER, DB_PASSWORD);
     return new UserManager($dbCommand);
 }
 
 function connDBManager()
 {
-    $dbCommand = newDBCommand('172.17.0.2,1433', 'PP_DDBB', 'sa', 'Password2!');
+    $dbCommand = newDBCommand(DB_HOST1 . ',1433', DB_NAME1, DB_USER, DB_PASSWORD);
+
     return new DBManager($dbCommand);
 }
 
 function connBizum()
 {
-    $dbCommand = newDBCommand('172.17.0.2,1433', 'PP_DDBB', 'sa', 'Password2!');
+    $dbCommand = newDBCommand(DB_HOST1 . ',1433', DB_NAME1, DB_USER, DB_PASSWORD);
     return new Bizum($dbCommand);
 }
 // function connBlockChain()
@@ -90,6 +92,8 @@ if (empty($action)) {
             $userManager->recoverPasswordPIN($_GET['email'], $_GET['pin'], $_GET['password']);
             break;
         case "changepass":
+            // echo hash('MD5', $_GET['password']);
+            // exit;
             $userManager = connUser();
             $userManager->changePassword($_GET['ssid'], hash('MD5', $_GET['password']), $_GET['newpassword']);
             break;
