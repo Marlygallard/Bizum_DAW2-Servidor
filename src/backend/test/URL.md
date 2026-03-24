@@ -18,10 +18,10 @@ http://localhost:40080/ws.mybizum.com/ws.php?action=logout&ssid=5A3B155A-1F76-4B
 
 recoverypassEmail
 code = 46983
-http://localhost:40080/ws.mybizum.com/ws.php?action=recoverypassEmail&email=karlvelty@gmail.com
+http://localhost:40080/ws.mybizum.com/ws.php?action=recoverypassEmail&email=temporal@gmail.com
 
 recoverypassPIN
-http://localhost:40080/ws.mybizum.com/ws.php?action=recoverypassPIN&email=karlvelty@gmail.com&pin=46983&password=123456qwerty@
+http://localhost:40080/ws.mybizum.com/ws.php?action=recoverypassPIN&email=temporal@gmail.com&pin=46983&password=123456qwerty@
 
 changepass
 Primero login
@@ -38,7 +38,7 @@ http://localhost:40080/ws.mybizum.com/ws.php?action=viewconhist
 
 accvalidate:
 Primero crear una cuenta
-http://localhost:40080/ws.mybizum.com/ws.php?action=register&username=Maria&name=Maria&lastname=gallardo&password=m123456789@&email=marlygallardor@gmail.com&gender=F&def_lang=ESP
+http://localhost:40080/ws.mybizum.com/ws.php?action=register&username=Maria&name=Maria&lastname=gallardo&password=m123456789@&email=temporal@gmail.com&gender=F&def_lang=ESP
 
 http://localhost:40080/ws.mybizum.com/ws.php?action=accvalidate&username=Maria&code=18909
 
